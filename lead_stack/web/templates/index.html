@@ -72,7 +72,27 @@
   .concern .cnt{font-family:Poppins;font-weight:700;font-size:20px;color:var(--cherry);min-width:44px;text-align:center}
   .concern q{color:#3D3A34;font-style:italic}
   .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-  @media(max-width:900px){.two{grid-template-columns:1fr} aside{width:64px} aside .brand p, aside .foot, nav button .lbl{display:none}}
+  @media(max-width:860px){
+    .layout{flex-direction:column}
+    aside{width:100%;height:auto;position:static;padding:12px 0 4px}
+    aside .brand{padding:0 16px 8px;border-bottom:0}
+    aside .brand p{display:none}
+    aside .foot{display:none}
+    nav{display:flex;overflow-x:auto;padding:6px 10px;gap:4px;-webkit-overflow-scrolling:touch}
+    nav button{width:auto;white-space:nowrap;margin-bottom:0}
+    nav button .n{margin-left:6px}
+    main{padding:16px 14px}
+    .two{grid-template-columns:1fr}
+    .sec h2{font-size:19px}
+    input[type=text]{min-width:0;width:100%}
+    input[type=number]{width:90px}
+    form{flex-direction:column;align-items:stretch}
+    form button{width:100%;padding:12px}
+    .stats{grid-template-columns:1fr 1fr}
+    .stat b{font-size:22px}
+    table{font-size:12.5px}
+    th,td{padding:7px 6px}
+  }
 </style>
 </head>
 <body>
@@ -84,6 +104,8 @@
     </div>
     <nav id="nav">
       <button data-sec="dashboard" class="on">▦ <span class="lbl">Dashboard</span></button>
+      <button data-sec="stats">📊 <span class="lbl">Statistics</span></button>
+      <button data-sec="single">🔎 <span class="lbl">Single Business</span></button>
       <button data-sec="search">⚡ <span class="lbl">Run Search · 25</span></button>
       <button data-sec="leads">☰ <span class="lbl">All Leads</span><span class="n">{{ total }}</span></button>
       <button data-sec="profiles">✓ <span class="lbl">Verified Profiles</span><span class="n">{{ verified }}</span></button>
@@ -127,6 +149,60 @@
             <span class="muted">{{ r['started_at'] }} · discovered {{ (r['stats'] or '{}')|fromjson_get('discovered') }} · new {{ (r['stats'] or '{}')|fromjson_get('inserted') }} · verified {{ (r['stats'] or '{}')|fromjson_get('verified') }}</span></div>
           {% else %}<p class="muted">No runs yet.</p>{% endfor %}
         </div>
+      </div>
+    </section>
+
+    <!-- ============ STATISTICS ============ -->
+    <section id="sec-stats" class="sec">
+      <h2>Statistics</h2>
+      <p class="sub">Live numbers from the database on this device. Updates instantly after every run/sync.</p>
+      <div class="stats">
+        <div class="stat"><b>{{ total }}</b><span>total leads</span></div>
+        <div class="stat green"><b>{{ stats_extra.pct_verified }}%</b><span>verified profiles</span></div>
+        <div class="stat"><b>{{ stats_extra.pct_no_website }}%</b><span>no website (selling gap)</span></div>
+        <div class="stat black"><b>{{ stats_extra.avg_rating or '—' }}</b><span>avg rating ★</span></div>
+        <div class="stat green"><b>{{ stats_extra.avg_audit or '—' }}</b><span>avg audit score /100</span></div>
+        <div class="stat black"><b>{{ stats_extra.reviews_mined }}</b><span>reviews mined</span></div>
+        <div class="stat"><b>{{ stats_extra.with_email }}</b><span>with business email</span></div>
+        <div class="stat green"><b>{{ stats_extra.with_owner }}</b><span>owner identified</span></div>
+        <div class="stat black"><b>{{ avg_conf }}</b><span>avg confidence</span></div>
+      </div>
+      <div class="two">
+        <div class="card">
+          <div class="k" style="margin-bottom:8px">Leads by state</div>
+          {% for k,v in stats_extra.by_state %}<div style="padding:5px 0;border-bottom:1px solid var(--line)"><b>{{ k }}</b> <span class="pill ok">{{ v }}</span></div>{% else %}<p class="muted">No data yet.</p>{% endfor %}
+        </div>
+        <div class="card">
+          <div class="k" style="margin-bottom:8px">Leads by city</div>
+          {% for k,v in stats_extra.by_city %}<div style="padding:5px 0;border-bottom:1px solid var(--line)"><b>{{ k }}</b> <span class="pill ok">{{ v }}</span></div>{% else %}<p class="muted">No data yet.</p>{% endfor %}
+        </div>
+      </div>
+      <div class="two">
+        <div class="card">
+          <div class="k" style="margin-bottom:8px">Leads by service type</div>
+          {% for k,v in stats_extra.by_type %}<div style="padding:5px 0;border-bottom:1px solid var(--line)"><span class="dim">{{ k }}</span> <span class="pill ok">{{ v }}</span></div>{% else %}<p class="muted">No data yet.</p>{% endfor %}
+        </div>
+        <div class="card">
+          <div class="k" style="margin-bottom:8px">Top client complaints</div>
+          {% for name, cnt in concern_totals[:8] %}<div style="padding:5px 0;border-bottom:1px solid var(--line)"><b style="text-transform:capitalize">{{ name.replace('_',' ') }}</b> <span class="pill bad">{{ cnt }}×</span></div>{% else %}<p class="muted">No complaints mined yet.</p>{% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SINGLE BUSINESS ============ -->
+    <section id="sec-single" class="sec">
+      <h2>Single Business — search &amp; verify one</h2>
+      <p class="sub">Fill business name + city + state + country. System finds it on Google Maps, then verifies name/phone/owner/address/type from website, OpenStreetMap and reviews — then opens its full profile with PDF.</p>
+      <div class="card">
+        <form id="lookupform" onsubmit="return runLookup(event)">
+          <input type="text" name="name" placeholder="Business name — e.g. Roto-Rooter Plumbing" required style="min-width:260px">
+          <input type="text" name="city" placeholder="City — e.g. Doraville" style="min-width:150px">
+          <input type="text" name="state" placeholder="State — e.g. Georgia" style="min-width:130px">
+          <input type="text" name="country" placeholder="Country — e.g. USA" style="min-width:110px">
+          <button type="submit" id="go-lookup" class="green">Find &amp; Verify →</button>
+        </form>
+        <pre id="lookup-log" style="display:none"></pre>
+        <p class="muted" style="margin:10px 0 0">Takes 1–3 minutes. When done, the verified profile opens automatically.</p>
       </div>
     </section>
 
@@ -342,21 +418,37 @@
 
   // live log polling (shared by both run forms)
   let timer = null;
-  function startPoll(){
-    const logEl = document.getElementById('log');
-    logEl.style.display='block'; logEl.textContent='starting…';
-    clearInterval(timer); timer = setInterval(poll, 2500);
+  function startPoll(targetId){
+    window.wantLead = false;
+    const targets = ['log','lookup-log'].map(id=>document.getElementById(id)).filter(Boolean);
+    targets.forEach(el=>{ el.style.display='block'; el.textContent='starting…'; });
+    clearInterval(timer); timer = setInterval(()=>poll(targets), 2500);
   }
-  async function poll(){
+  async function poll(targets){
     try{
       const r = await fetch('/status').then(r=>r.json());
-      document.getElementById('log').textContent = (r.log||[]).join('\n');
+      (targets||[]).forEach(el=>{ el.textContent = (r.log||[]).join('\n'); });
+      if(window.wantLead && r.lead_id && !r.running){ location.href = '/lead/' + r.lead_id; }
     }catch(e){}
   }
   function finish(btn){
     clearInterval(timer);
     btn.disabled=false; btn.textContent = btn.dataset.label;
     setTimeout(()=>location.reload(), 1200);
+  }
+  async function runLookup(e){
+    e.preventDefault();
+    const f=e.target, btn=document.getElementById('go-lookup');
+    btn.dataset.label=btn.textContent; btn.disabled=true; btn.textContent='Searching & verifying…';
+    window.wantLead = true;
+    const logEl = document.getElementById('lookup-log');
+    logEl.style.display='block'; logEl.textContent='starting lookup…';
+    clearInterval(timer); timer = setInterval(()=>poll([logEl]), 2500);
+    try{
+      const r = await fetch('/lookup-run',{method:'POST', body:new FormData(f)}).then(x=>x.json());
+      if(r.error){ logEl.textContent = r.error; btn.disabled=false; btn.textContent=btn.dataset.label; clearInterval(timer); }
+    }catch(err){ btn.disabled=false; btn.textContent=btn.dataset.label; }
+    return false;
   }
   async function runBatch(e){
     e.preventDefault();

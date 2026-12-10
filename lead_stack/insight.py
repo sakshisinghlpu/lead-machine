@@ -93,3 +93,63 @@ def good_bad(lead) -> tuple[list[str], list[str]]:
     goods = list(dict.fromkeys(goods))
     bads = list(dict.fromkeys(bads))
     return goods, bads
+
+
+def benchmark(lead, all_leads) -> dict:
+    """Where this business ranks among researched peers in its area.
+
+    Peers = same city (falls back to all leads). Ranked by review count and
+    by rating separately; competitor table = top peers by review count.
+    """
+    def same_city(a, b):
+        return (a or "").strip().lower() == (b or "").strip().lower() and bool((a or "").strip())
+
+    peers = [l for l in all_leads if same_city(l.city, lead.city)] or list(all_leads)
+    others = [l for l in peers if l.lead_id != lead.lead_id] or peers
+
+    def rank_of(key):
+        ordered = sorted(peers, key=lambda l: (key(l) or 0), reverse=True)
+        for i, l in enumerate(ordered, 1):
+            if l.lead_id == lead.lead_id:
+                return i, len(ordered)
+        return None, len(ordered)
+
+    rank_reviews, n = rank_of(lambda l: l.review_count or 0)
+    rank_rating, _ = rank_of(lambda l: (l.rating or 0) * ((l.review_count or 0) ** 0.5))
+
+    def avg(vals):
+        vals = [v for v in vals if v is not None]
+        return round(sum(vals) / len(vals), 2) if vals else None
+
+    top = sorted(others, key=lambda l: (l.review_count or 0), reverse=True)[:5]
+    return {
+        "area": lead.city or lead.state or "your area",
+        "peers": n,
+        "rank_by_reviews": rank_reviews,
+        "rank_by_rating": rank_rating,
+        "reviews_percentile": round(100 * (1 - (rank_reviews - 1) / max(1, n)), 1) if rank_reviews else None,
+        "area_avg_rating": avg([l.rating for l in others]),
+        "area_avg_reviews": avg([l.review_count for l in others]),
+        "with_website_pct": round(100 * sum(1 for l in peers if l.website) / max(1, n)),
+        "verified_pct": round(100 * sum(1 for l in peers if l.verified) / max(1, n)),
+        "top_competitors": [
+            {"name": l.business_name, "rating": l.rating, "reviews": l.review_count,
+             "website": bool(l.website),
+             "audit": (l.audit or {}).get("scores", {}).get("overall") if isinstance(l.audit, dict) else None}
+            for l in top
+        ],
+    }
+
+
+def growth_plan(lead, all_leads=None) -> list[tuple[str, str]]:
+    """30-day improvement plan derived from this lead's fix-list. (week, action)"""
+    _, bads = good_bad(lead)
+    weeks = ["Week 1 — Quick wins", "Week 2 — Visibility", "Week 3 — Trust & reviews", "Week 4 — AI & conversions"]
+    plan: list[tuple[str, str]] = []
+    for i, b in enumerate(bads[:8]):
+        plan.append((weeks[min(i // 2, 3)], b))
+    if not lead.website:
+        plan.insert(0, (weeks[0], "Launch a fast mobile website (name, phone, services, reviews, tap-to-call)"))
+    if lead.latest_review_days is not None and lead.latest_review_days > 60:
+        plan.append((weeks[2], "Ask recent happy customers for Google reviews this week"))
+    return plan

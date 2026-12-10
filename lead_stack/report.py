@@ -22,7 +22,7 @@ def _badge(v) -> str:
     return f'<span class="b {cls}">{int(v)}</span>'
 
 
-def build_html(lead: Lead) -> str:
+def build_html(lead: Lead, peers: list[Lead] | None = None) -> str:
     a = lead.audit or {}
     scores = a.get("scores", {}) if isinstance(a, dict) else {}
     f = a.get("findings", {}) if isinstance(a, dict) else {}
@@ -64,8 +64,10 @@ def build_html(lead: Lead) -> str:
         f"<td>{_e(r.get('rating') or '')}</td><td>{_e(str(r.get('text') or '')[:400])}</td></tr>"
         for r in (lead.reviews or [])[:12]
     )
-    from .insight import client_concerns, good_bad
+    from .insight import benchmark, client_concerns, good_bad, growth_plan
     goods, bads = good_bad(lead)
+    bench = benchmark(lead, peers) if peers else None
+    plan = growth_plan(lead, peers) if peers else []
     good_rows = "".join(f"<li>{_e(g)}</li>" for g in goods) or "<li>—</li>"
     bad_rows = "".join(f"<li>{_e(b)}</li>" for b in bads) or "<li>Nothing critical found</li>"
     concern_rows = "".join(
@@ -73,13 +75,46 @@ def build_html(lead: Lead) -> str:
         f"<td>{_e(c['example'])}</td><td class='mute'>{_e(c['author'])}</td></tr>"
         for c in client_concerns(lead)
     )
+    bench_rows = ""
+    comp_rows = ""
+    plan_rows = ""
+    if bench:
+        def _num(v, suffix=""):
+            return "n/a" if v is None else f"{v}{suffix}"
+        bench_rows = (
+            f"<tr><td class='k'>ranked by reviews</td><td><b>#{bench['rank_by_reviews']}</b> of {bench['peers']} businesses in {_e(bench['area'])}</td>"
+            f"<td class='k'>ranked by rating + volume</td><td><b>#{bench['rank_by_rating']}</b> of {bench['peers']}</td></tr>"
+            f"<tr><td class='k'>your reviews</td><td>{lead.review_count} (area average {_num(bench['area_avg_reviews'])})</td>"
+            f"<td class='k'>your rating</td><td>{lead.rating or 'n/a'}★ (area average {_num(bench['area_avg_rating'])})</td></tr>"
+            f"<tr><td class='k'>review percentile</td><td>top {_num(bench['reviews_percentile'],'%')} in area</td>"
+            f"<td class='k'>market online</td><td>{bench['with_website_pct']}% of area businesses have a website · {bench['verified_pct']}% fully verified</td></tr>"
+        )
+        comp_rows = "".join(
+            f"<tr><td>{_e(c['name'])}</td><td>{_e(c['rating'] or 'n/a')}★</td><td>{c['reviews']}</td>"
+            f"<td>{'yes' if c['website'] else 'no'}</td><td>{_e(c['audit'] if c['audit'] is not None else 'n/a')}</td></tr>"
+            for c in bench["top_competitors"]
+        )
+        cur_week = None
+        parts = []
+        for week, action in plan:
+            if week != cur_week:
+                if cur_week is not None:
+                    parts.append("</ul>")
+                parts.append(f"<h3>{_e(week)}</h3><ul>")
+                cur_week = week
+            parts.append(f"<li>{_e(action)}</li>")
+        if cur_week is not None:
+            parts.append("</ul>")
+        plan_rows = "".join(parts)
 
-    return f"""<!doctype html><html><head><meta charset="utf-8"><style>
+    return f"""<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet"><style>
 @page {{ size: A4; margin: 14mm 12mm; }}
 * {{ box-sizing: border-box; }}
-body {{ font: 10.5pt/1.5 "Segoe UI", system-ui, sans-serif; color: #17191d; margin: 0; }}
-h1 {{ font-size: 19pt; margin: 0 0 2mm; letter-spacing: -.02em; }}
-h2 {{ font-size: 11.5pt; margin: 8mm 0 2.5mm; padding-bottom: 1.5mm; border-bottom: 1px solid #d8dde5; }}
+body {{ font: 10.5pt/1.5 "DM Sans", "Segoe UI", system-ui, sans-serif; color: #111111; margin: 0; }}
+h1 {{ font-family: Poppins, "DM Sans", sans-serif; font-size: 19pt; margin: 0 0 2mm; letter-spacing: -.02em; }}
+h2 {{ font-family: Poppins, "DM Sans", sans-serif; font-size: 11.5pt; margin: 8mm 0 2.5mm; padding-bottom: 1.5mm; border-bottom: 2px solid #C8102E; color: #111111; }}
+h3 {{ font-family: Poppins, "DM Sans", sans-serif; color: #C8102E; font-size: 10.5pt; margin: 4mm 0 1.5mm; }}
 .sub {{ color: #667085; font-size: 9pt; }}
 .b {{ display: inline-block; padding: .6mm 2.4mm; border-radius: 20px; font-weight: 700; font-size: 9pt; }}
 .ok {{ background: #e3fbef; color: #0b7a4b; }}
@@ -98,6 +133,7 @@ img {{ width: 100%; border: 1px solid #e3e8ef; border-radius: 2mm; }}
 ul {{ margin: 0; padding-left: 4.5mm; }} li {{ margin-bottom: 1mm; }}
 .foot {{ margin-top: 6mm; padding-top: 2mm; border-top: 1px solid #d8dde5; color: #667085; font-size: 8pt; }}
 </style></head><body>
+<div style="font-family:Poppins,sans-serif;font-size:9pt;letter-spacing:.14em;color:#C8102E;font-weight:700">LEAD MACHINE · BUSINESS GROWTH &amp; VISIBILITY REPORT</div>
 <h1>{_e(lead.business_name or 'Unnamed business')}</h1>
 <div class="sub">
   {_e(lead.business_type)} · {_e(lead.address)}{', ' + _e(lead.city) if lead.city else ''}{', ' + _e(lead.state) if lead.state else ''} {_e(lead.pincode)}<br>
@@ -121,6 +157,11 @@ ul {{ margin: 0; padding-left: 4.5mm; }} li {{ margin-bottom: 1mm; }}
 <tr><td style="vertical-align:top"><ul>{good_rows}</ul></td><td style="vertical-align:top"><ul>{bad_rows}</ul></td></tr>
 </table>
 {('<h2>What clients complain about</h2><table><tr><th>concern</th><th>mentions</th><th>example (real review)</th><th>reviewer</th></tr>' + concern_rows + '</table>') if concern_rows else ''}
+
+{('<h2>Your position in ' + _e(bench['area']) + ' — where you rank</h2><table>' + bench_rows + '</table>'
+  + ('<h3>Top businesses by reviews in your area</h3><table><tr><th>business</th><th>rating</th><th>reviews</th><th>website</th><th>audit /100</th></tr>' + comp_rows + '</table>') if comp_rows else '') if bench else ''}
+
+{('<h2>Your 30-day growth plan</h2>' + plan_rows) if plan else ''}
 
 <h2>All scores</h2>
 <table>{score_rows}</table>
@@ -152,17 +193,30 @@ ul {{ margin: 0; padding-left: 4.5mm; }} li {{ margin-bottom: 1mm; }}
 {'<h2>Conflicts (both values kept)</h2><table><tr><th>field</th><th>value A</th><th>value B</th><th>similarity</th></tr>' + conflict_rows + '</table>' if conflict_rows else ''}
 
 <div class="foot">
-  Verified across Google Maps, website crawl, OpenStreetMap, DNS/SMTP, and carrier metadata.
-  Conflicts are never silently resolved. Public contact data only.
+Prepared for {_e(lead.business_name or 'your business')} — {_e(lead.city)}{', ' + _e(lead.state) if lead.state else ''}.<br>
+Verified across Google Maps, website crawl, OpenStreetMap, DNS/SMTP, and carrier metadata.
+Conflicts are never silently resolved. Public contact data only.
 </div>
 </body></html>"""
 
 
-def render_pdf(lead: Lead, path: str | Path | None = None) -> Path:
+def render_pdf(lead: Lead, path: str | Path | None = None, peers: list[Lead] | None = None) -> Path:
     """Write a PDF report. Returns the path (empty file if Chromium is unavailable)."""
     out = Path(path).resolve() if path else REPORT_DIR / f"{lead.lead_id or 'lead'}.pdf"
     out.parent.mkdir(parents=True, exist_ok=True)
-    doc = build_html(lead)
+    if peers is None:
+        try:
+            import json as _json
+            from .core import db as _db
+            _conn = _db()
+            _rows = _conn.execute("SELECT payload FROM leads").fetchall()
+            _conn.close()
+            peers = [Lead(**_json.loads(r["payload"])) for r in _rows]
+            if lead.lead_id and not any(p.lead_id == lead.lead_id for p in peers):
+                peers.append(lead)
+        except Exception:
+            peers = [lead]
+    doc = build_html(lead, peers)
     html_path = out.with_suffix(".html").resolve()
     html_path.write_text(doc, encoding="utf-8")
     try:
