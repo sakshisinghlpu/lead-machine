@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import json
+import os
+import re
 from datetime import datetime
 from pathlib import Path
 
@@ -197,3 +199,40 @@ def api_leads(limit: int = 100, verified: bool = False):
 @app.get("/api/export/columns")
 def api_columns():
     return EXPORT_COLUMNS
+
+
+# ---- Laptop -> cloud sync (laptop does heavy work, cloud mirrors it) ----
+
+def _sync_ok(request: Request) -> bool:
+    token = os.environ.get("SYNC_TOKEN", "")
+    return bool(token) and request.headers.get("x-sync-token", "") == token
+
+
+@app.post("/sync/db")
+async def sync_db(request: Request):
+    """Replace the leads DB with the laptop's copy. Header: X-Sync-Token."""
+    if not _sync_ok(request):
+        return JSONResponse({"error": "bad sync token"}, status_code=401)
+    body = await request.body()
+    if len(body) < 1024 or not body.startswith(b"SQLite format 3"):
+        return JSONResponse({"error": "not a sqlite file"}, status_code=400)
+    tmp = DB_PATH.with_suffix(".db.tmp")
+    tmp.write_bytes(body)
+    os.replace(tmp, DB_PATH)
+    return {"ok": True, "bytes": len(body)}
+
+
+@app.post("/sync/report/{lead_id}")
+async def sync_report(request: Request, lead_id: str):
+    """Upload one pre-generated PDF report. Header: X-Sync-Token."""
+    if not _sync_ok(request):
+        return JSONResponse({"error": "bad sync token"}, status_code=401)
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", lead_id):
+        return JSONResponse({"error": "bad lead id"}, status_code=400)
+    body = await request.body()
+    if not body.startswith(b"%PDF"):
+        return JSONResponse({"error": "not a pdf"}, status_code=400)
+    out = DATA / "reports" / f"{lead_id}.pdf"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_bytes(body)
+    return {"ok": True, "bytes": len(body)}
