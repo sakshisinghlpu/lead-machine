@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lead Machine — Home Services Lead Engine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --marble:#FAF8F5; --paper:#FFFFFF; --ink:#111111; --ink2:#1B1B1B;
+    --cherry:#C8102E; --cherry-d:#9E0C24; --leaf:#1F7A3D; --leaf-l:#E7F4EA;
+    --line:#E7E0D6; --dim:#6E675C; --gold:#B7791F;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--marble);color:var(--ink);font:15px/1.55 "DM Sans",system-ui,sans-serif}
+  h1,h2,h3,.pop{font-family:Poppins,sans-serif}
+  .layout{display:flex;min-height:100vh}
+  /* ---------- sidebar ---------- */
+  aside{width:248px;background:var(--ink);color:#F3EFE8;padding:22px 0;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+  aside .brand{padding:0 20px 16px;border-bottom:1px solid #2A2A2A}
+  aside .brand .logo{font-family:Poppins;font-weight:700;font-size:19px;color:#fff}
+  aside .brand .logo span{color:var(--cherry)}
+  aside .brand p{margin:4px 0 0;font-size:12px;color:#9A958C}
+  nav{padding:12px 10px;flex:1}
+  nav button{display:flex;width:100%;gap:10px;align-items:center;background:none;border:0;color:#CFC9BE;
+    font:500 14px "DM Sans";padding:10px 12px;border-radius:8px;cursor:pointer;text-align:left;margin-bottom:2px}
+  nav button:hover{background:#222;color:#fff}
+  nav button.on{background:var(--cherry);color:#fff}
+  nav button .n{margin-left:auto;font-size:11px;background:#2C2C2C;color:#D8D2C6;border-radius:20px;padding:1px 8px}
+  nav button.on .n{background:rgba(255,255,255,.22);color:#fff}
+  aside .foot{padding:14px 20px;border-top:1px solid #2A2A2A;font-size:12px;color:#9A958C}
+  /* ---------- main ---------- */
+  main{flex:1;padding:26px 30px;max-width:1320px}
+  .sec{display:none}
+  .sec.on{display:block}
+  .sec h2{font-size:22px;margin:0 0 4px}
+  .sec .sub{color:var(--dim);margin:0 0 18px;font-size:13px}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px;
+    box-shadow:0 1px 3px rgba(17,17,17,.05)}
+  .k{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+  .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin-bottom:18px}
+  .stat{background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--cherry);border-radius:12px;padding:16px}
+  .stat.green{border-top-color:var(--leaf)}
+  .stat.black{border-top-color:var(--ink)}
+  .stat b{font-family:Poppins;font-size:28px;display:block;line-height:1.15}
+  .stat span{color:var(--dim);font-size:12px}
+  form{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  input[type=text],input[type=number]{background:var(--marble);border:1px solid var(--line);color:var(--ink);
+    border-radius:9px;padding:10px 12px;font:inherit}
+  input[type=text]{min-width:340px;flex:1}
+  button{background:var(--cherry);color:#fff;border:0;border-radius:9px;padding:10px 18px;font:700 14px "DM Sans";cursor:pointer}
+  button:hover{background:var(--cherry-d)}
+  button:disabled{opacity:.5;cursor:default}
+  button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);font-weight:700}
+  button.ghost:hover{border-color:var(--cherry);color:var(--cherry)}
+  button.green{background:var(--leaf)}
+  a{color:var(--cherry);text-decoration:none;font-weight:600}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.05em;background:var(--marble)}
+  tr:hover td{background:#FBF6EF}
+  .pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700}
+  .ok{background:var(--leaf-l);color:var(--leaf)}
+  .warn{background:#FBF0DC;color:var(--gold)}
+  .bad{background:#FDE8EC;color:var(--cherry)}
+  .dim,.muted{color:var(--dim)}
+  pre{background:var(--ink);color:#E8E2D6;border-radius:10px;padding:14px;overflow:auto;font-size:12px;max-height:240px;margin:12px 0 0}
+  .empty{padding:36px;text-align:center;color:var(--dim)}
+  .concern{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+  .concern:last-child{border-bottom:0}
+  .concern .cnt{font-family:Poppins;font-weight:700;font-size:20px;color:var(--cherry);min-width:44px;text-align:center}
+  .concern q{color:#3D3A34;font-style:italic}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:900px){.two{grid-template-columns:1fr} aside{width:64px} aside .brand p, aside .foot, nav button .lbl{display:none}}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside>
+    <div class="brand">
+      <div class="logo">Lead<span>Machine</span></div>
+      <p>Home-services leads, verified ×3 sources</p>
+    </div>
+    <nav id="nav">
+      <button data-sec="dashboard" class="on">▦ <span class="lbl">Dashboard</span></button>
+      <button data-sec="search">⚡ <span class="lbl">Run Search · 25</span></button>
+      <button data-sec="leads">☰ <span class="lbl">All Leads</span><span class="n">{{ total }}</span></button>
+      <button data-sec="profiles">✓ <span class="lbl">Verified Profiles</span><span class="n">{{ verified }}</span></button>
+      <button data-sec="concerns">⚠ <span class="lbl">Client Concerns</span></button>
+      <button data-sec="audit">◎ <span class="lbl">AI Audit</span></button>
+      <button data-sec="export">⤓ <span class="lbl">Reports &amp; Export</span></button>
+      <button data-sec="runs">↻ <span class="lbl">Run History</span></button>
+    </nav>
+    <div class="foot">Data on this laptop<br>{{ db_path }}<br>{{ db_size_kb }} KB · SQLite</div>
+  </aside>
+
+  <main>
+    <!-- ============ DASHBOARD ============ -->
+    <section id="sec-dashboard" class="sec on">
+      <h2>Dashboard</h2>
+      <p class="sub">Everything stored on this device. Every lead cross-verified from 2–3 sources — conflicts kept, never hidden.</p>
+      <div class="stats">
+        <div class="stat"><b>{{ total }}</b><span>total leads stored</span></div>
+        <div class="stat green"><b>{{ verified }}</b><span>verified profiles (≥3 of 5 fields ×2 sources)</span></div>
+        <div class="stat"><b>{{ no_website }}</b><span>no-website businesses<br><span class="muted">(biggest AI-search gap)</span></span></div>
+        <div class="stat green"><b>{{ with_website }}</b><span>with website (audited)</span></div>
+        <div class="stat black"><b>{{ avg_conf }}</b><span>avg confidence (0–1)</span></div>
+      </div>
+      <div class="card">
+        <div class="k" style="margin-bottom:8px">How this system works</div>
+        <p style="margin:0">Google Maps discovery → activity filter (review within 250 days) → cross-verify name / phone / owner / address / type against website, OpenStreetMap, DNS + reviews → mobile/desktop speed + AI-readiness audit → screenshot + 1-page PDF report → export CSV / XLSX / Sheets. Chains kept per location. No-website leads flagged, never dropped.</p>
+      </div>
+      <div class="two">
+        <div class="card">
+          <div class="k" style="margin-bottom:8px">Top client complaints (all platforms mined)</div>
+          {% for name, cnt in concern_totals[:6] %}
+            <div style="padding:6px 0;border-bottom:1px solid var(--line)"><b>{{ name.replace('_',' ') }}</b> <span class="pill bad">{{ cnt }} mentions</span></div>
+          {% else %}
+            <p class="muted">No complaints mined yet — run a search to populate reviews.</p>
+          {% endfor %}
+        </div>
+        <div class="card">
+          <div class="k" style="margin-bottom:8px">Latest runs</div>
+          {% for r in runs[:4] %}
+            <div style="padding:6px 0;border-bottom:1px solid var(--line)"><b>{{ r['query'] }}</b><br>
+            <span class="muted">{{ r['started_at'] }} · discovered {{ (r['stats'] or '{}')|fromjson_get('discovered') }} · new {{ (r['stats'] or '{}')|fromjson_get('inserted') }} · verified {{ (r['stats'] or '{}')|fromjson_get('verified') }}</span></div>
+          {% else %}<p class="muted">No runs yet.</p>{% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ RUN SEARCH ============ -->
+    <section id="sec-search" class="sec">
+      <h2>Run Search — exactly 25 verified</h2>
+      <p class="sub">Fixed batch size: searches expand by pincode/neighbourhood until <b>exactly 25 new verified</b> businesses are delivered — never more, never less (rounds cap at 6; overflow is demoted to “review”, never deleted).</p>
+      <div class="card">
+        <form id="batchform" onsubmit="return runBatch(event)">
+          <input type="text" name="query" placeholder="e.g. plumber in Austin, Texas" required>
+          <label class="muted"><input type="checkbox" name="fast"> fast (skip Lighthouse)</label>
+          <button type="submit" id="go-batch" class="green">Get 25 Verified →</button>
+        </form>
+        <pre id="log" {% if not log %}style="display:none"{% endif %}>{% for l in log %}{{ l }}
+{% endfor %}</pre>
+      </div>
+      <div class="card">
+        <div class="k" style="margin-bottom:8px">Quick single run (custom size)</div>
+        <form id="runform" onsubmit="return runIt(event)">
+          <input type="text" name="query" placeholder="e.g. electrician in Miami, Florida" required>
+          <input type="number" name="max_leads" value="25" min="1" max="100" style="width:80px" title="max leads">
+          <label class="muted"><input type="checkbox" name="fast"> fast</label>
+          <button type="submit" id="go" class="ghost">Run once</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ============ ALL LEADS ============ -->
+    <section id="sec-leads" class="sec">
+      <h2>All Leads</h2>
+      <p class="sub">Click any row for the full verified profile, reviews, complaints and audit.</p>
+      <div class="card" style="padding:0;overflow:auto;max-height:74vh">
+        <table>
+          <thead><tr><th>Business</th><th>Type</th><th>Phone</th><th>Owner</th><th>City</th><th>Site</th><th>Rating</th><th>Conf</th><th>Audit</th><th>Status</th></tr></thead>
+          <tbody>
+          {% for l in leads %}
+            <tr onclick="location='/lead/{{ l.lead_id }}'" style="cursor:pointer">
+              <td><a href="/lead/{{ l.lead_id }}">{{ l.business_name }}</a><br><span class="muted">{{ l.address[:44] }}</span></td>
+              <td class="dim">{{ l.business_type }}</td>
+              <td>{{ l.phone }}<br><span class="muted">{{ l.emails[0] if l.emails else '' }}</span></td>
+              <td class="dim">{{ l.owner_name }}</td>
+              <td class="dim">{{ l.city }}{% if l.state %}, {{ l.state }}{% endif %}</td>
+              <td>{% if l.website %}<a href="{{ l.website }}" target="_blank" rel="noopener">site</a>{% else %}<span class="pill bad">no website</span>{% endif %}</td>
+              <td>{{ l.rating or '' }} <span class="muted">({{ l.review_count }})</span></td>
+              <td>{% set c = l.overall_confidence %}<span class="pill {{ 'ok' if c >= 0.8 else ('warn' if c >= 0.55 else 'bad') }}">{{ '%.2f'|format(c) }}</span></td>
+              <td>{% set a = (l.audit or {}).get('scores', {}) %}
+                {% if a.get('overall') is not none %}
+                  <span class="pill {{ 'ok' if a['overall'] >= 60 else ('warn' if a['overall'] >= 40 else 'bad') }}">{{ a['overall'] }}</span>
+                  <span class="muted">{{ a.get('mobile_performance','') }}/{{ a.get('ai_readiness','') }}</span>
+                {% else %}<span class="muted">—</span>{% endif %}</td>
+              <td>{% if l.verified %}<span class="pill ok">verified</span>{% else %}<span class="pill warn">review</span>{% endif %}</td>
+            </tr>
+          {% endfor %}
+          {% if not leads %}<tr><td colspan="10" class="empty">No leads yet. Run a 25-batch from “Run Search”.</td></tr>{% endif %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============ VERIFIED PROFILES ============ -->
+    <section id="sec-profiles" class="sec">
+      <h2>Verified Profiles</h2>
+      <p class="sub">Only businesses passing the verification rule (≥3 of 5 required fields confirmed by ≥2 independent sources, no hard conflict). These are safe to outreach.</p>
+      <div class="card" style="padding:0;overflow:auto;max-height:74vh">
+        <table>
+          <thead><tr><th>Business</th><th>Owner</th><th>Phone</th><th>Email</th><th>City</th><th>Conf</th><th>Profile</th><th>PDF</th></tr></thead>
+          <tbody>
+          {% for l in leads if l.verified %}
+            <tr onclick="location='/lead/{{ l.lead_id }}'" style="cursor:pointer">
+              <td><a href="/lead/{{ l.lead_id }}">{{ l.business_name }}</a><br><span class="muted">{{ l.business_type }}</span></td>
+              <td>{{ l.owner_name or '—' }}</td>
+              <td>{{ l.phone }}<br><span class="muted">{{ l.whatsapp_link and 'WhatsApp ready' or '' }}</span></td>
+              <td class="dim">{{ l.emails[0] if l.emails else '—' }}</td>
+              <td class="dim">{{ l.city }}{% if l.state %}, {{ l.state }}{% endif %}</td>
+              <td><span class="pill ok">{{ '%.2f'|format(l.overall_confidence) }}</span></td>
+              <td><a href="/lead/{{ l.lead_id }}">view →</a></td>
+              <td><a href="/report/{{ l.lead_id }}" target="_blank">1-page PDF ↓</a></td>
+            </tr>
+          {% else %}
+            <tr><td colspan="8" class="empty">No verified profiles yet.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============ CLIENT CONCERNS ============ -->
+    <section id="sec-concerns" class="sec">
+      <h2>Client Concerns — what customers complain about</h2>
+      <p class="sub">Mined from real reviews across platforms published for each business. Use these verbatim in outreach: “we fix the {concern} problem your customers mention…”</p>
+      {% if concern_totals %}
+      <div class="card">
+        {% for name, cnt in concern_totals %}
+          <div class="concern"><div class="cnt">{{ cnt }}</div>
+            <div><b style="text-transform:capitalize">{{ name.replace('_',' ') }}</b><br><span class="muted">mentions across all mined reviews</span></div>
+          </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% for l in leads %}
+        {% set cs = l|concerns %}
+        {% if cs %}
+        <div class="card">
+          <div class="k" style="margin-bottom:6px"><a href="/lead/{{ l.lead_id }}">{{ l.business_name }}</a> · {{ l.city }}</div>
+          {% for c in cs %}
+            <div class="concern"><div class="cnt">{{ c.count }}</div>
+              <div><b style="text-transform:capitalize">{{ c.concern.replace('_',' ') }}</b><br>
+              <q>“{{ c.example }}”</q> <span class="muted">— {{ c.author }}</span></div>
+            </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% endfor %}
+      {% if not concern_totals %}<div class="card empty">No complaints mined yet — reviews populate after the next run.</div>{% endif %}
+    </section>
+
+    <!-- ============ AI AUDIT ============ -->
+    <section id="sec-audit" class="sec">
+      <h2>AI Audit — are they AI-service ready?</h2>
+      <p class="sub">Checks what businesses on the AI-lead-to-close system use: chatbot/voice widget, llms.txt, robots.txt AI-crawler access, LocalBusiness schema, content depth, mobile + desktop speed. FAIL = sellable gap.</p>
+      <div class="card" style="padding:0;overflow:auto;max-height:74vh">
+        <table>
+          <thead><tr><th>Business</th><th>Overall</th><th>Mobile</th><th>Desktop</th><th>AI readiness</th><th>Top gaps</th></tr></thead>
+          <tbody>
+          {% for l in leads %}
+            {% set a = (l.audit or {}).get('scores', {}) %}
+            {% set checks = ((l.audit or {}).get('ai_readiness', {}) or {}).get('checks', {}) %}
+            <tr onclick="location='/lead/{{ l.lead_id }}'" style="cursor:pointer">
+              <td><a href="/lead/{{ l.lead_id }}">{{ l.business_name }}</a>{% if not l.website %} <span class="pill bad">no website</span>{% endif %}</td>
+              <td>{% if a.get('overall') is not none %}<span class="pill {{ 'ok' if a['overall']>=60 else ('warn' if a['overall']>=40 else 'bad') }}">{{ a['overall'] }}</span>{% else %}—{% endif %}</td>
+              <td>{{ a.get('mobile_performance') if a.get('mobile_performance') is not none else '—' }}</td>
+              <td>{{ a.get('desktop_performance') if a.get('desktop_performance') is not none else '—' }}</td>
+              <td>{% if a.get('ai_readiness') is not none %}<span class="pill {{ 'ok' if a['ai_readiness']>=60 else ('warn' if a['ai_readiness']>=40 else 'bad') }}">{{ a['ai_readiness'] }}</span>{% else %}—{% endif %}</td>
+              <td class="dim">{{ checks|selectattr('pass','equalto',false)|list|length }} AI checks failing · {{ ((l.audit or {}).get('issues') or [])|join(', ')[:90] }}</td>
+            </tr>
+          {% endfor %}
+          {% if not leads %}<tr><td colspan="6" class="empty">No audits yet.</td></tr>{% endif %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============ REPORTS & EXPORT ============ -->
+    <section id="sec-export" class="sec">
+      <h2>Reports &amp; Export</h2>
+      <p class="sub">CSV for Sheets/CRM import · XLSX formatted · per-lead 1-page PDF (good vs bad + client complaints + audit screenshot).</p>
+      <div class="card">
+        <div class="k" style="margin-bottom:10px">Bulk export (all {{ total }} leads)</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a href="/export.csv"><button type="button">↓ CSV</button></a>
+          <a href="/export.csv?verified=true"><button type="button" class="green">↓ CSV · verified only</button></a>
+          <a href="/export.xlsx"><button type="button" class="ghost">↓ XLSX</button></a>
+          <a href="/docs"><button type="button" class="ghost">API docs</button></a>
+        </div>
+      </div>
+      <div class="card" style="padding:0;overflow:auto;max-height:50vh">
+        <table>
+          <thead><tr><th>Business</th><th>City</th><th>Verified</th><th>1-page PDF report</th></tr></thead>
+          <tbody>
+          {% for l in leads %}
+            <tr>
+              <td><a href="/lead/{{ l.lead_id }}">{{ l.business_name }}</a></td>
+              <td class="dim">{{ l.city }}{% if l.state %}, {{ l.state }}{% endif %}</td>
+              <td>{% if l.verified %}<span class="pill ok">verified</span>{% else %}<span class="pill warn">review</span>{% endif %}</td>
+              <td><a href="/report/{{ l.lead_id }}" target="_blank">Download PDF ↓</a></td>
+            </tr>
+          {% endfor %}
+          {% if not leads %}<tr><td colspan="4" class="empty">No leads yet.</td></tr>{% endif %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============ RUN HISTORY ============ -->
+    <section id="sec-runs" class="sec">
+      <h2>Run History</h2>
+      <p class="sub">Every search ever run, with discovery → verified conversion.</p>
+      <div class="card" style="padding:0;overflow:auto">
+        <table>
+          <thead><tr><th>Query</th><th>Discovered</th><th>Filtered (inactive)</th><th>New</th><th>Verified</th><th>Audited</th><th>When</th></tr></thead>
+          <tbody>
+          {% for r in runs %}
+            <tr>
+              <td><b>{{ r['query'] }}</b></td>
+              <td class="dim">{{ (r['stats'] or '{}')|fromjson_get('discovered') }}</td>
+              <td class="dim">{{ (r['stats'] or '{}')|fromjson_get('filtered_out') }}</td>
+              <td class="dim">{{ (r['stats'] or '{}')|fromjson_get('inserted') }}</td>
+              <td class="dim">{{ (r['stats'] or '{}')|fromjson_get('verified') }}</td>
+              <td class="dim">{{ (r['stats'] or '{}')|fromjson_get('audited') }}</td>
+              <td class="muted">{{ r['started_at'] }}</td>
+            </tr>
+          {% else %}<tr><td colspan="7" class="empty">No runs yet.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  // section switching
+  const nav = document.getElementById('nav');
+  function show(id){
+    document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on', s.id==='sec-'+id));
+    nav.querySelectorAll('button').forEach(b=>b.classList.toggle('on', b.dataset.sec===id));
+    location.hash = id; window.scrollTo(0,0);
+  }
+  nav.addEventListener('click', e=>{
+    const b = e.target.closest('button[data-sec]');
+    if(b) show(b.dataset.sec);
+  });
+  if(location.hash){ show(location.hash.slice(1)); }
+
+  // live log polling (shared by both run forms)
+  let timer = null;
+  function startPoll(){
+    const logEl = document.getElementById('log');
+    logEl.style.display='block'; logEl.textContent='starting…';
+    clearInterval(timer); timer = setInterval(poll, 2500);
+  }
+  async function poll(){
+    try{
+      const r = await fetch('/status').then(r=>r.json());
+      document.getElementById('log').textContent = (r.log||[]).join('\n');
+    }catch(e){}
+  }
+  function finish(btn){
+    clearInterval(timer);
+    btn.disabled=false; btn.textContent = btn.dataset.label;
+    setTimeout(()=>location.reload(), 1200);
+  }
+  async function runBatch(e){
+    e.preventDefault();
+    const f=e.target, btn=document.getElementById('go-batch');
+    btn.dataset.label=btn.textContent; btn.disabled=true; btn.textContent='Batch running (25 verified target)…';
+    show('search'); startPoll();
+    const body=new FormData(f);
+    body.set('fast', f.fast.checked?'true':'false');
+    try{ await fetch('/run-batch',{method:'POST',body}); }catch(err){}
+    finish(btn);
+    return false;
+  }
+  async function runIt(e){
+    e.preventDefault();
+    const f=e.target, btn=document.getElementById('go');
+    btn.dataset.label=btn.textContent; btn.disabled=true; btn.textContent='Running…';
+    show('search'); startPoll();
+    const body=new FormData(f);
+    body.set('fast', f.fast.checked?'true':'false');
+    try{ await fetch('/run',{method:'POST',body}); }catch(err){}
+    finish(btn);
+    return false;
+  }
+</script>
+</body>
+</html>

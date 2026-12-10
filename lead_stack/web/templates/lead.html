@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ l.business_name }} — Lead Machine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+  :root{--marble:#FAF8F5;--paper:#FFFFFF;--ink:#111111;--cherry:#C8102E;--cherry-d:#9E0C24;
+    --leaf:#1F7A3D;--leaf-l:#E7F4EA;--line:#E7E0D6;--dim:#6E675C;--gold:#B7791F}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--marble);color:var(--ink);font:15px/1.55 "DM Sans",system-ui,sans-serif}
+  h1,h2{font-family:Poppins,sans-serif}
+  header{background:var(--ink);color:#F3EFE8;padding:16px 26px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+  header a{color:#CFC9BE}
+  header h1{font-size:20px;margin:0;color:#fff}
+  header h1 span{color:var(--cherry)}
+  a{color:var(--cherry);text-decoration:none;font-weight:600}
+  main{padding:24px 26px;max-width:1180px;margin:0 auto}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 1px 3px rgba(17,17,17,.05)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+  .box{background:var(--marble);border:1px solid var(--line);border-radius:10px;padding:11px 13px}
+  .k{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+  .box b{display:block;margin-top:3px;font-weight:600;word-break:break-word}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.05em;background:var(--marble)}
+  .pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700}
+  .ok{background:var(--leaf-l);color:var(--leaf)}
+  .warn{background:#FBF0DC;color:var(--gold)}
+  .bad{background:#FDE8EC;color:var(--cherry)}
+  .muted{color:var(--dim);font-size:12.5px}
+  img{max-width:100%;border-radius:10px;border:1px solid var(--line)}
+  code{background:var(--marble);border:1px solid var(--line);padding:1px 6px;border-radius:5px;font-size:12px}
+  button{background:var(--cherry);color:#fff;border:0;border-radius:9px;padding:9px 16px;font:700 14px "DM Sans";cursor:pointer}
+  button:hover{background:var(--cherry-d)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:860px){.two{grid-template-columns:1fr}}
+  .good h3{color:var(--leaf);margin:0 0 8px;font-size:15px}
+  .badbox h3{color:var(--cherry);margin:0 0 8px;font-size:15px}
+  ul{margin:0;padding-left:18px}
+  li{margin:4px 0}
+  .concern{padding:10px 0;border-bottom:1px solid var(--line)}
+  .concern:last-child{border-bottom:0}
+  q{font-style:italic;color:#3D3A34}
+</style>
+</head>
+<body>
+<header>
+  <a href="/">← Lead Machine</a>
+  <h1>{{ l.business_name }}{% if not l.website %} <span>· no website</span>{% endif %}</h1>
+  {% if l.verified %}<span class="pill ok">verified</span>{% else %}<span class="pill warn">needs review</span>{% endif %}
+  <span class="muted" style="color:#9A958C">confidence {{ '%.2f'|format(l.overall_confidence) }}</span>
+  <span style="flex:1"></span>
+  <a href="/report/{{ l.lead_id }}"><button type="button">↓ 1-page PDF report</button></a>
+</header>
+<main>
+
+<div class="card">
+  <div class="grid">
+    <div class="box"><span class="k">phone</span><b>{{ l.phone or '—' }}</b></div>
+    <div class="box"><span class="k">whatsapp</span><b>{% if l.whatsapp_link %}<a href="{{ l.whatsapp_link }}" target="_blank">chat now</a>{% else %}—{% endif %}</b></div>
+    <div class="box"><span class="k">owner (outreach name)</span><b>{{ l.owner_name or '—' }}</b></div>
+    <div class="box"><span class="k">business type</span><b>{{ l.business_type or '—' }}</b></div>
+    <div class="box"><span class="k">address</span><b>{{ l.address or '—' }}<br><span class="muted">{{ l.city }}{% if l.state %}, {{ l.state }}{% endif %} {{ l.pincode }} {{ l.country }}</span></b></div>
+    <div class="box"><span class="k">website</span><b>{% if l.website %}<a href="{{ l.website }}" target="_blank">{{ l.website }}</a>{% else %}<span class="pill bad">NO WEBSITE</span>{% endif %}</b></div>
+    <div class="box"><span class="k">email</span><b>{{ l.emails|join(', ') or '—' }}</b></div>
+    <div class="box"><span class="k">rating</span><b>{{ l.rating or '—' }} ({{ l.review_count }} reviews)</b></div>
+    <div class="box"><span class="k">last review</span><b>{{ l.latest_review_days if l.latest_review_days is not none else '—' }} days ago</b></div>
+    <div class="box"><span class="k">google maps</span><b>{% if l.google_maps_url %}<a href="{{ l.google_maps_url }}" target="_blank">open profile</a>{% else %}—{% endif %}</b></div>
+  </div>
+</div>
+
+<div class="two">
+  <div class="card good">
+    <h3>✓ What's working — sell on this</h3>
+    <ul>{% for g in goods %}<li>{{ g }}</li>{% else %}<li class="muted">—</li>{% endfor %}</ul>
+  </div>
+  <div class="card badbox">
+    <h3>✗ What to fix — where jobs leak</h3>
+    <ul>{% for b in bads %}<li>{{ b }}</li>{% else %}<li class="muted">Nothing critical found.</li>{% endfor %}</ul>
+  </div>
+</div>
+
+{% if concerns %}
+<div class="card">
+  <div class="k" style="margin-bottom:6px">What clients complain about (real reviews)</div>
+  {% for c in concerns %}
+  <div class="concern"><b style="text-transform:capitalize">{{ c.concern.replace('_',' ') }}</b> <span class="pill bad">{{ c.count }}×</span><br>
+    <q>“{{ c.example }}”</q> <span class="muted">— {{ c.author }}</span></div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if l.team_members %}
+<div class="card">
+  <div class="k">team members found</div>
+  <p>{{ l.team_members|join(' · ') }}</p>
+</div>
+{% endif %}
+
+{% if l.reviews %}
+<div class="card">
+  <div class="k" style="margin-bottom:10px">reviews mined ({{ l.reviews|length }})</div>
+  {% for r in l.reviews %}
+  <div class="box" style="margin-bottom:8px">
+    <div class="muted">{{ r.author or 'anonymous' }} · {{ r.rating or '?' }}★ · {{ r.when }} · <i>{{ r.source or 'google_maps' }}</i></div>
+    <div>{{ r.text }}</div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if l.socials %}
+<div class="card">
+  <div class="k">social / directory profiles (all platforms)</div>
+  <p>{% for k,v in l.socials.items() %}<a href="{{ v }}" target="_blank">{{ k }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="k" style="margin-bottom:10px">field verification (2–3 sources per field)</div>
+  <table>
+    <thead><tr><th>field</th><th>status</th><th>sources</th></tr></thead>
+    <tbody>
+    {% for f, s in l.field_status.items() if f != '__lead__' %}
+      <tr>
+        <td>{{ f }}</td>
+        <td><span class="pill {{ 'ok' if s=='verified' else ('warn' if s=='single-source' else 'bad') }}">{{ s }}</span></td>
+        <td class="muted">{% for p in l.provenance if p.field == f %}{{ p.source }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if l.conflicts %}
+<div class="card">
+  <div class="k" style="margin-bottom:8px;color:var(--gold)">conflicts — both values kept (never silently resolved)</div>
+  <table>
+    <thead><tr><th>field</th><th>value A</th><th>value B</th><th>similarity</th></tr></thead>
+    <tbody>
+    {% for c in l.conflicts %}
+      <tr><td>{{ c.field }}</td><td>{{ c.a }}</td><td>{{ c.b }}</td><td class="muted">{{ c.similarity }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+{% if audit %}
+<div class="card">
+  <div class="k" style="margin-bottom:10px">website + AI-readiness audit</div>
+  <div class="grid">
+    {% for k, v in audit.scores.items() %}
+      {% if v is not none %}
+      <div class="box"><span class="k">{{ k.replace('_',' ') }}</span><b>
+        <span class="pill {{ 'ok' if v >= 60 else ('warn' if v >= 40 else 'bad') }}">{{ v }}</span></b></div>
+      {% endif %}
+    {% endfor %}
+  </div>
+  {% if audit.findings.mobile %}
+  <p class="muted" style="margin-top:12px">
+    viewport meta: <code>{{ audit.findings.mobile.viewport_meta }}</code> ·
+    horizontal overflow: {{ audit.findings.mobile.horizontal_overflow }} ·
+    small tap targets: {{ audit.findings.mobile.tap_targets_small }}/{{ audit.findings.mobile.tap_targets_total }}
+  </p>
+  {% endif %}
+  {% if audit.findings.screenshot %}<p><img src="/shot/{{ l.lead_id }}" alt="mobile screenshot"></p>{% endif %}
+  {% if audit.findings.console_errors %}
+    <div class="k" style="margin-top:10px">console errors</div>
+    <ul class="muted">{% for e in audit.findings.console_errors %}<li>{{ e }}</li>{% endfor %}</ul>
+  {% endif %}
+  {% if audit.findings.failed_requests %}
+    <div class="k" style="margin-top:10px">failed network requests</div>
+    <ul class="muted">{% for r in audit.findings.failed_requests %}<li>{{ r.url }} — {{ r.reason }}</li>{% endfor %}</ul>
+  {% endif %}
+  {% if audit.findings.opportunities %}
+    <div class="k" style="margin-top:10px">lighthouse opportunities</div>
+    <ul class="muted">{% for o in audit.findings.opportunities %}<li>{{ o.title }}</li>{% endfor %}</ul>
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="k" style="margin-bottom:8px">provenance trail — where every value came from</div>
+  <table>
+    <thead><tr><th>field</th><th>value</th><th>source</th><th>when</th></tr></thead>
+    <tbody>
+    {% for p in l.provenance %}
+      <tr>
+        <td class="muted">{{ p.field }}</td>
+        <td>{{ p.value }}</td>
+        <td class="dim">{{ p.source }}{% if p.source_url %} <a href="{{ p.source_url }}" target="_blank">↗</a>{% endif %}</td>
+        <td class="muted">{{ p.fetched_at }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+</main>
+</body>
+</html>

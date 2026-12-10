@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lead-stack"
+version = "1.0.0"
+description = "Free/open-source B2B lead discovery, cross-verification and website audit engine"
+requires-python = ">=3.11"
+dependencies = [
+  "httpx", "beautifulsoup4", "lxml", "trafilatura", "extruct", "email-validator",
+  "dnspython", "phonenumbers", "rapidfuzz", "pandas", "openpyxl", "gspread",
+  "google-auth", "ddgs", "tldextract", "tenacity", "pydantic", "rich", "typer",
+  "playwright", "selectolax", "fastapi", "uvicorn", "jinja2", "python-multipart",
+  "sqlmodel",
+]
+
+[project.scripts]
+leadmach = "lead_stack.cli:app"
+
+[tool.setuptools.packages.find]
+include = ["lead_stack*"]
+
+[tool.setuptools.package-data]
+"lead_stack.web" = ["templates/*.html"]

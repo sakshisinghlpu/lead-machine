@@ -1,0 +1,20 @@
+# secrets / local env
+.env
+*.key
+service-account*.json
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# node
+node_modules/
+
+# runtime data (DB lives on the owner's machine/VM, never in git)
+data/
+
+# misc
+lh-test.json
+tmp_*.json

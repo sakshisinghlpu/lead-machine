@@ -1,0 +1,1 @@
+{"name":"lead-stack","private":true,"version":"1.0.0","dependencies":{"@playwright/mcp":"^0.0.86","axe-core":"^4.14.1","lighthouse":"^13.8.0"}}
