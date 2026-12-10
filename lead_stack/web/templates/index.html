@@ -260,7 +260,7 @@
               <td>{{ a.get('mobile_performance') if a.get('mobile_performance') is not none else '—' }}</td>
               <td>{{ a.get('desktop_performance') if a.get('desktop_performance') is not none else '—' }}</td>
               <td>{% if a.get('ai_readiness') is not none %}<span class="pill {{ 'ok' if a['ai_readiness']>=60 else ('warn' if a['ai_readiness']>=40 else 'bad') }}">{{ a['ai_readiness'] }}</span>{% else %}—{% endif %}</td>
-              <td class="dim">{{ checks|selectattr('pass','equalto',false)|list|length }} AI checks failing · {{ ((l.audit or {}).get('issues') or [])|join(', ')[:90] }}</td>
+              <td class="dim">{% set iss = ((l.audit or {}).get('issues') or [])|join(', ') %}{{ iss[:90] or '—' }}</td>
             </tr>
           {% endfor %}
           {% if not leads %}<tr><td colspan="6" class="empty">No audits yet.</td></tr>{% endif %}
