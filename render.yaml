@@ -1,4 +1,4 @@
-# Render free web service (no credit card for free plan). Uses the SLIM Dockerfile.
+# Render free web service (no credit card for free plan). Uses ./Dockerfile (SLIM cloud image).
 # NOTE: free tier sleeps after ~15 min idle (wakes in ~1 min on first visit) and
 # disk is ephemeral — leads DB resets on redeploy. Laptop copy stays the master DB.
 services:
@@ -6,7 +6,7 @@ services:
     name: lead-machine
     runtime: docker
     plan: free
-    dockerfilePath: ./Dockerfile.render
+    dockerfilePath: ./Dockerfile
     dockerContext: .
     envVars:
       - key: PORT
