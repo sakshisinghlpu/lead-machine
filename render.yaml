@@ -1,11 +1,13 @@
-# Render free web service (no credit card). Build from the Dockerfile in this repo.
-# NOTE: free tier sleeps after inactivity and disk is ephemeral — leads DB resets on
-# redeploy. Good for a public always-reachable UI; keep the laptop copy as master DB.
+# Render free web service (no credit card for free plan). Uses the SLIM Dockerfile.
+# NOTE: free tier sleeps after ~15 min idle (wakes in ~1 min on first visit) and
+# disk is ephemeral — leads DB resets on redeploy. Laptop copy stays the master DB.
 services:
   - type: web
     name: lead-machine
     runtime: docker
     plan: free
+    dockerfilePath: ./Dockerfile.render
+    dockerContext: .
     envVars:
       - key: PORT
         value: "10000"
