@@ -3,7 +3,7 @@
 #   /app/lead-stack/                (this repo)
 #   /app/google-maps-scraper/google-maps-scraper.exe   (Linux binary, built from source)
 
-FROM golang:1.24-bookworm AS scraper-build
+FROM golang:1.27-bookworm AS scraper-build
 RUN git clone --depth 1 https://github.com/gosom/google-maps-scraper.git /src \
  && cd /src && CGO_ENABLED=0 go build -o /google-maps-scraper.exe .
 
