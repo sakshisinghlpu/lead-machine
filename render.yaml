@@ -1,0 +1,15 @@
+# Render free web service (no credit card). Build from the Dockerfile in this repo.
+# NOTE: free tier sleeps after inactivity and disk is ephemeral — leads DB resets on
+# redeploy. Good for a public always-reachable UI; keep the laptop copy as master DB.
+services:
+  - type: web
+    name: lead-machine
+    runtime: docker
+    plan: free
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: LEAD_HOST
+        value: "0.0.0.0"
+      # Paste keys in the Render dashboard (Environment), never in git:
+      # PAGESPEED_API_KEY, GOOGLE_MAPS_API_KEY

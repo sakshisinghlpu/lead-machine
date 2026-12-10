@@ -200,9 +200,11 @@ def audit(url: str = typer.Argument(...), fast: bool = typer.Option(False, "--fa
 
 
 @app.command()
-def serve(host: str = "127.0.0.1", port: int = 8777):
-    """Start the web UI."""
+def serve(host: str = typer.Option(None, "--host"), port: int = typer.Option(None, "--port")):
+    """Start the web UI. Defaults: host from $LEAD_HOST (127.0.0.1), port from $PORT (8777)."""
     import uvicorn
+    host = host or os.environ.get("LEAD_HOST", "127.0.0.1")
+    port = port or int(os.environ.get("PORT", "8777"))
     uvicorn.run("lead_stack.web.app:app", host=host, port=port, reload=False)
 
 
